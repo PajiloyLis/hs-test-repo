@@ -24,23 +24,52 @@ class Matrix mx where
 --  * списка списков чисел
 --  * типа SparseMatrix, представленного выше
 instance Matrix Int where
-       getWidth = 1
-       getHeight = 1
-       getElem r c 
-
+       getWidth _= 1
+       getHeight _ = 1
+       getElem x _ _ = x
+       buildMatrix _ _ f = f (0, 0)
 instance Matrix [[Int]] where
+       getWidth [] = 0
+       getWidth (x: _) = length x
+       getHeight = length
+       getElem xs i j = (xs !! i) !! j
+       buildMatrix w h f = [[f (i, j) | j <- [0 .. w-1]] | i <- [0 .. h-1] ]
+       
 instance Matrix (SparseMatrix Int) where
-
+       getWidth = sparseMatrixWidth
+       getHeight = sparseMatrixHeight 
+       getElem m i j = findWithDefault 0 (i, j) (sparseMatrixElements m) 
+       buildMatrix w h f = SparseMatrix w h $ 
+              fromList [((i, j), val)
+                     | j <- [0 .. w-1], 
+                     i <- [0 .. h-1],
+                     let val = f (i, j), 
+                     val /= 0
+              ]
 -- Реализуйте следующие функции
 -- Единичная матрица
 eye :: Matrix m => Int -> m
-eye w = notImplementedYet
+eye w = buildMatrix w w (\(i, j) -> if i == j then 1 else 0)
 -- Матрица, заполненная нулями
 zero :: Matrix m => Int -> Int -> m
-zero w h = notImplementedYet
+zero w h = buildMatrix w h (\_ -> 0)
 -- Перемножение матриц
 multiplyMatrix :: Matrix m => m -> m -> m
-multiplyMatrix = notImplementedYet
+multiplyMatrix a b = buildMatrix (getWidth b) (getHeight a) 
+       (\(i, j) -> sum [getElem a i k * getElem b k j 
+       | k <- [0 .. getWidth a - 1]])
 -- Определитель матрицы
+minor :: Matrix m => m -> Int -> Int -> m
+minor m r c = buildMatrix (getWidth m - 1) (getHeight m - 1)
+       (\(i, j) -> let curI = if i < r then i else i+1
+                       curJ = if j < c then j else j+1
+                   in getElem m curI curJ)
+
 determinant :: Matrix m => m -> Int
-determinant = notImplementedYet
+determinant m 
+       | getWidth m == 1 = getElem m 0 0
+       | getWidth m == 2 = (getElem m 0 0) * (getElem m 1 1) - 
+                            (getElem m 1 0) * (getElem m 0 1)
+       | otherwise = sum [(if even j then 1 else -1) * 
+       (getElem m 0 j) * determinant (minor m 0 j) 
+       | j <- [0 .. getWidth m - 1]]
