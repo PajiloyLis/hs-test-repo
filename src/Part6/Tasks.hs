@@ -55,7 +55,9 @@ zero :: Matrix m => Int -> Int -> m
 zero w h = buildMatrix w h (\_ -> 0)
 -- Перемножение матриц
 multiplyMatrix :: Matrix m => m -> m -> m
-multiplyMatrix a b = buildMatrix (getWidth b) (getHeight a) 
+multiplyMatrix a b 
+       | getWidth a /= getHeight b = error "Width of first matrix not equal to height of second"
+       | otherwise = buildMatrix (getWidth b) (getHeight a) 
        (\(i, j) -> sum [getElem a i k * getElem b k j 
        | k <- [0 .. getWidth a - 1]])
 -- Определитель матрицы
@@ -67,6 +69,7 @@ minor m r c = buildMatrix (getWidth m - 1) (getHeight m - 1)
 
 determinant :: Matrix m => m -> Int
 determinant m 
+       | getWidth m /= getHeight m = error "Matrix must be square"
        | getWidth m == 1 = getElem m 0 0
        | getWidth m == 2 = (getElem m 0 0) * (getElem m 1 1) - 
                             (getElem m 1 0) * (getElem m 0 1)
