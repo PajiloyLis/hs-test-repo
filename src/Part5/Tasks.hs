@@ -4,35 +4,29 @@ import Util(notImplementedYet)
 
 -- Реализуйте левую свёртку
 myFoldl :: (b -> a -> b) -> b -> [a] -> b
-myFoldl f start [] = start
-myFoldl f start (x : xs) = myFoldl f (f start x) xs
+myFoldl = notImplementedYet
 
 -- Реализуйте правую свёртку
 myFoldr :: (a -> b -> b) -> b -> [a] -> b
-myFoldr f start [] = start
-myFoldr f start (x:xs) = f x (myFoldr f start xs)
+myFoldr = notImplementedYet
 
 -- Используя реализации свёрток выше, реализуйте все остальные функции в данном файле
 
 myMap :: (a -> b) -> [a] -> [b]
-myMap f = myFoldr (\x acc -> f x : acc) []  
+myMap f = notImplementedYet
 
 myConcatMap :: (a -> [b]) -> [a] -> [b]
-myConcatMap f = myFoldr (\x acc -> (++) (f x) acc) []
+myConcatMap f = notImplementedYet
 
 myConcat :: [[a]] -> [a]
-myConcat =  myFoldr (++) []
+myConcat = notImplementedYet
 
 myReverse :: [a] -> [a]
-myReverse = myFoldl (\acc x -> x : acc) []
+myReverse = notImplementedYet
 
 myFilter :: (a -> Bool) -> [a] -> [a]
-myFilter p = myFoldr (\x acc -> if p x then x : acc else acc) []
+myFilter p = notImplementedYet
 
 myPartition :: (a -> Bool) -> [a] -> ([a], [a])
-myPartition p = myFoldr (\x (first, second) -> 
-    if p x
-        then (x : first, second)
-        else (first, x : second)
-    ) ([], [])
+myPartition p = notImplementedYet
 
